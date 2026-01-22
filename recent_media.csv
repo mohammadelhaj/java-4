@@ -1,0 +1,7 @@
+id,type,title,author,year,description,accessCount,specificAttribute,specificValue
+TEST005,Online Quiz,Java Assessment Quiz,Dr. Smith,2024,Test your Java knowledge,0,estimatedDuration;difficultyLevel,45;Intermediate
+TEST006,Video Session,Web Development with JavaScript,Prof. Johnson,2023,Modern web development,0,durationMinutes,90
+SPECIAL01,Document,"Java & XML: ""The Complete Guide""",Dr. O'Connor,2024,"Comprehensive guide with special characters: <>&""'",0,numberOfPages,425
+SPECIAL02,Video Session,"Web Dev, Part 1: HTML & CSS",Prof. Smith-Jones,2023,"Introduction to web development
+With line breaks",0,durationMinutes,180
+SPECIAL03,Online Quiz,"Quiz: ""Advanced Topics""","Test, Inc.",2024,"Complex quiz with, commas and ""quotes""",0,estimatedDuration;difficultyLevel,60;Expert

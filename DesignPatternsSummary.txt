@@ -1,0 +1,799 @@
+================================================================================
+                    DESIGN PATTERNS SUMMARY
+         University Multimedia Library Management System
+================================================================================
+
+This document provides a comprehensive overview of all design patterns used
+in the University Library Management System, including implementation details,
+benefits, and extension guidelines.
+
+================================================================================
+1. FACTORY PATTERN (Creational Pattern)
+================================================================================
+
+PATTERN TYPE: Creational
+
+PROBLEM SOLVED:
+- Need to create different types of media objects (Document, VideoSession, OnlineQuiz)
+- Want to encapsulate object creation logic
+- Need flexibility to add new media types without modifying existing code
+- Avoid tight coupling between client code and concrete media classes
+
+CLASSES IMPLEMENTING THIS PATTERN:
+------------------------------------
+Interface/Abstract:
+  - factory.MediaFactory (interface)
+    * Defines the contract for creating media objects
+    * Two overloaded createMedia() methods
+
+Concrete Factories:
+  - factory.DocumentFactory
+    * Creates Document objects with numberOfPages attribute
+    * Generates unique DOC_XXXXXXXX IDs
+
+  - factory.VideoFactory
+    * Creates VideoSession objects with durationMinutes attribute
+    * Generates unique VID_XXXXXXXX IDs
+
+  - factory.QuizFactory
+    * Creates OnlineQuiz objects with estimatedDuration and difficultyLevel
+    * Generates unique QUIZ_XXXXXXXX IDs
+
+Factory Manager:
+  - factory.MediaFactoryManager
+    * Centralized registry for all media factories
+    * Routes creation requests to appropriate factory based on media type
+    * Implements "Factory of Factories" pattern
+
+HOW IT WORKS:
+-------------
+1. Client specifies media type (e.g., "Document")
+2. MediaFactoryManager looks up registered factory for that type
+3. Appropriate factory (e.g., DocumentFactory) creates the media object
+4. Factory validates specific attributes and generates unique ID
+5. Fully constructed media object is returned to client
+
+BENEFITS:
+---------
+✓ Encapsulation: Object creation logic is centralized
+✓ Flexibility: Easy to add new media types by creating new factory
+✓ Consistency: All media objects follow same creation pattern
+✓ Validation: Each factory validates its specific attributes
+✓ Unique IDs: Automatic ID generation prevents duplicates
+✓ Type Safety: Factory ensures correct media type is created
+
+HOW TO EXTEND (Add New Media Type):
+------------------------------------
+Example: Adding "AudioBook" media type
+
+Step 1: Create new media class
+    public class AudioBook extends Media {
+        private int durationMinutes;
+        private String narrator;
+
+        @Override
+        public String getType() {
+            return "Audio Book";
+        }
+    }
+
+Step 2: Create corresponding factory
+    public class AudioBookFactory implements MediaFactory {
+        @Override
+        public Media createMedia(String title, String author, int year,
+                                String description, Map<String, String> attrs,
+                                List<String> subjectCodes) {
+            // Validate required attributes: durationMinutes, narrator
+            int duration = Integer.parseInt(attrs.get("durationMinutes"));
+            String narrator = attrs.get("narrator");
+
+            // Generate unique ID
+            String id = "AUDIO_" + UUID.randomUUID().toString()
+                                        .substring(0, 8).toUpperCase();
+
+            // Create and return AudioBook
+            return new AudioBook(id, title, author, year, description,
+                               duration, narrator, subjectCodes);
+        }
+    }
+
+Step 3: Register in MediaFactoryManager
+    MediaFactoryManager manager = new MediaFactoryManager();
+    manager.registerFactory("AudioBook", new AudioBookFactory());
+
+Step 4: Use the factory
+    Map<String, String> attrs = new HashMap<>();
+    attrs.put("durationMinutes", "180");
+    attrs.put("narrator", "John Smith");
+
+    Media audioBook = manager.createMedia("AudioBook", "Title",
+                                         "Author", 2024, "Description",
+                                         attrs, subjectCodes);
+
+REAL USAGE EXAMPLE IN PROJECT:
+-------------------------------
+// From AdminFrame.java - Add Media functionality
+Map<String, String> specificAttributes = new HashMap<>();
+specificAttributes.put("numberOfPages", "350");
+
+List<String> subjectCodes = Arrays.asList("NFP121", "NFP107");
+
+Media newDocument = factoryManager.createMedia(
+    "Document",
+    "Java Programming Guide",
+    "Oracle Press",
+    2024,
+    "Comprehensive Java tutorial",
+    specificAttributes,
+    subjectCodes
+);
+
+library.addMedia(newDocument);
+// → This triggers Observer pattern notifications!
+
+
+================================================================================
+2. OBSERVER PATTERN (Behavioral Pattern)
+================================================================================
+
+PATTERN TYPE: Behavioral
+
+PROBLEM SOLVED:
+- Students need to be notified when new media relevant to their subjects is added
+- Want loose coupling between Library and Students
+- Need one-to-many dependency where multiple students react to library changes
+- Avoid polling - students shouldn't constantly check for new media
+
+CLASSES IMPLEMENTING THIS PATTERN:
+------------------------------------
+Interfaces:
+  - observers.Subject (interface)
+    * attach(Observer observer) - Register an observer
+    * detach(Observer observer) - Unregister an observer
+    * notifyObservers(Media media) - Notify all registered observers
+
+  - observers.Observer (interface)
+    * update(Media media) - Called when subject state changes
+
+Concrete Subject:
+  - models.Library (implements Subject)
+    * Maintains list of observers (students)
+    * Calls notifyObservers() when addMedia() is called
+    * Manages observer registration/removal
+
+Concrete Observer:
+  - models.Student (implements Observer)
+    * Receives notifications via update(Media media)
+    * Checks if media matches student's subject interests
+    * Adds notification to student's notification list
+    * Filters out irrelevant notifications
+
+HOW IT WORKS:
+-------------
+1. REGISTRATION PHASE (Application startup):
+   - Library is created
+   - Students are loaded from XML
+   - library.registerStudentsAsObservers() is called
+   - Each student is attached: library.attach(student)
+
+2. NOTIFICATION PHASE (When admin adds media):
+   - Admin clicks "Add Media" in GUI
+   - library.addMedia(newMedia) is called
+   - Inside addMedia(), library.notifyObservers(newMedia) is triggered
+   - Library iterates through all registered observers
+   - For each student: student.update(newMedia) is called
+   - Student checks if media subjects match student's enrolled subjects
+   - If match found, student adds notification to internal list
+
+3. VIEWING PHASE (When student logs in):
+   - Student logs in to StudentFrame
+   - StudentFrame displays student.getNotifications()
+   - Student sees all relevant new media
+
+BENEFITS:
+---------
+✓ Loose Coupling: Library doesn't know concrete observer classes
+✓ Dynamic Subscriptions: Observers can attach/detach at runtime
+✓ Automatic Notifications: No polling required
+✓ Scalability: Easy to add new observer types
+✓ Filtered Notifications: Students only see relevant media
+✓ Decoupling: Changes to Library don't affect Student class and vice versa
+
+HOW TO EXTEND:
+--------------
+Example: Adding "Professor" as another observer type
+
+Step 1: Make Professor implement Observer
+    public class Professor implements Observer, Serializable {
+        private String email;
+        private List<String> teachingSubjects;
+        private List<String> notifications;
+
+        @Override
+        public void update(Media media) {
+            // Notify if media matches teaching subjects
+            for (String subjectCode : media.getSubjectCodes()) {
+                if (teachingSubjects.contains(subjectCode)) {
+                    notifications.add("New teaching resource: "
+                                    + media.getTitle());
+                    break;
+                }
+            }
+        }
+    }
+
+Step 2: Register professors as observers
+    List<Professor> professors = loadProfessors();
+    for (Professor prof : professors) {
+        library.attach(prof);
+    }
+
+Step 3: Professors automatically receive notifications
+    // When admin adds media:
+    library.addMedia(newMedia);
+    // → Both students AND professors are notified!
+
+REAL USAGE EXAMPLE IN PROJECT:
+-------------------------------
+// From Application.java - Startup
+library.registerStudentsAsObservers();
+
+// From Library.java - When media is added
+public void addMedia(Media media) {
+    if (media != null && !allMedia.contains(media)) {
+        allMedia.add(media);
+        notifyObservers(media);  // ← Observer pattern triggered here!
+    }
+}
+
+// From Student.java - Receiving notifications
+@Override
+public void update(Media media) {
+    // Check if this media is relevant to student's subjects
+    for (String subjectCode : subjectCodes) {
+        if (media.hasSubjectCode(subjectCode)) {
+            String notification = String.format(
+                "[NOTIFICATION] %s: New media added: %s for subjects: %s",
+                this.username,
+                media.getTitle(),
+                media.getSubjectCodes()
+            );
+            notifications.add(notification);
+            System.out.println(notification);
+            break;  // Only notify once per media
+        }
+    }
+}
+
+
+================================================================================
+3. STRATEGY PATTERN (Behavioral Pattern)
+================================================================================
+
+PATTERN TYPE: Behavioral
+
+PROBLEM SOLVED:
+- Need multiple ways to filter media (by title, author, subject, specialty)
+- Need multiple export formats (XML, CSV, potentially JSON, PDF)
+- Want to switch algorithms at runtime
+- Avoid large if-else chains for different behaviors
+- Make it easy to add new filtering/export strategies
+
+IMPLEMENTATION 1: FILTER STRATEGIES
+------------------------------------
+Interface:
+  - strategies.filters.MediaFilter
+    * List<Media> filter(List<Media> allMedia, String criterion)
+
+Context:
+  - strategies.filters.FilterContext
+    * Holds reference to current MediaFilter strategy
+    * setFilterStrategy(MediaFilter filter) - Change strategy at runtime
+    * executeFilter(List<Media>, String) - Delegates to current strategy
+
+Concrete Strategies:
+  - strategies.filters.FilterByTitle
+    * Filters media by title containing search keyword
+    * Case-insensitive search
+
+  - strategies.filters.FilterByAuthor
+    * Filters media by author/creator name
+    * Case-insensitive search
+
+  - strategies.filters.FilterBySubject
+    * Filters media by exact subject code match
+    * Returns all media with specified subject code
+
+  - strategies.filters.FilterBySpecialty
+    * Filters media by specialty (Informatique, Electronique)
+    * Maps specialty to its subject codes
+    * Returns media matching any subject in that specialty
+
+HOW FILTER STRATEGIES WORK:
+----------------------------
+1. Student selects filter type in GUI dropdown
+2. FilterContext.setFilterStrategy(new FilterByTitle()) is called
+3. Student enters search criterion (e.g., "Java")
+4. FilterContext.executeFilter(allMedia, "Java") is called
+5. Context delegates to current strategy: currentFilter.filter(allMedia, "Java")
+6. Strategy performs specific filtering logic
+7. Filtered results are returned and displayed
+
+IMPLEMENTATION 2: EXPORT STRATEGIES
+------------------------------------
+Interface:
+  - strategies.exporters.DataExporter
+    * void export(List<Media> mediaList, String filename) throws IOException
+
+Context:
+  - strategies.exporters.ExportContext
+    * Holds reference to current DataExporter strategy
+    * setExportStrategy(DataExporter exporter) - Change strategy at runtime
+    * performExport(List<Media>, String) - Delegates to current strategy
+
+Concrete Strategies:
+  - strategies.exporters.XMLExporter
+    * Exports media list to XML format
+    * Uses Java's built-in XML DOM API
+    * Hierarchical structure: <library><media>...</media></library>
+
+  - strategies.exporters.CSVExporter
+    * Exports media list to CSV format with headers
+    * Columns: ID, Type, Title, Author, Year, Description, Subjects
+    * Handles commas in data using quotes
+
+HOW EXPORT STRATEGIES WORK:
+----------------------------
+1. Admin selects export format in GUI
+2. ExportContext.setExportStrategy(new XMLExporter()) is called
+3. Admin specifies filename
+4. ExportContext.performExport(allMedia, "library.xml") is called
+5. Context delegates to current strategy
+6. Strategy writes data in its specific format
+7. File is created and success message shown
+
+BENEFITS:
+---------
+✓ Runtime Flexibility: Switch algorithms without recompiling
+✓ Open/Closed Principle: Add new strategies without modifying context
+✓ Eliminates Conditionals: No if-else chains for different behaviors
+✓ Easy Testing: Each strategy can be tested independently
+✓ Separation of Concerns: Each strategy focuses on one algorithm
+✓ Client Simplicity: Client uses simple context interface
+
+HOW TO EXTEND (Add New Filter):
+--------------------------------
+Example: FilterByYear - Filter media by publication year
+
+Step 1: Implement MediaFilter interface
+    public class FilterByYear implements MediaFilter {
+        @Override
+        public List<Media> filter(List<Media> allMedia, String criterion) {
+            List<Media> results = new ArrayList<>();
+
+            try {
+                int year = Integer.parseInt(criterion);
+
+                for (Media media : allMedia) {
+                    if (media.getYear() == year) {
+                        results.add(media);
+                    }
+                }
+            } catch (NumberFormatException e) {
+                // Return empty list if criterion is not a valid year
+            }
+
+            return results;
+        }
+    }
+
+Step 2: Use the new strategy
+    FilterContext context = new FilterContext();
+    context.setFilterStrategy(new FilterByYear());
+    List<Media> resultsFrom2024 = context.executeFilter(allMedia, "2024");
+
+Step 3: Add to GUI dropdown (optional)
+    filterTypeComboBox.addItem("Year");
+    // In action listener:
+    if (selectedType.equals("Year")) {
+        filterContext.setFilterStrategy(new FilterByYear());
+    }
+
+HOW TO EXTEND (Add New Exporter):
+----------------------------------
+Example: JSONExporter - Export to JSON format
+
+Step 1: Implement DataExporter interface
+    public class JSONExporter implements DataExporter {
+        @Override
+        public void export(List<Media> mediaList, String filename)
+                throws IOException {
+
+            StringBuilder json = new StringBuilder();
+            json.append("{\n  \"library\": [\n");
+
+            for (int i = 0; i < mediaList.size(); i++) {
+                Media media = mediaList.get(i);
+                json.append("    {\n");
+                json.append("      \"id\": \"").append(media.getId())
+                    .append("\",\n");
+                json.append("      \"title\": \"")
+                    .append(escapeJson(media.getTitle())).append("\",\n");
+                json.append("      \"type\": \"").append(media.getType())
+                    .append("\",\n");
+                json.append("      \"author\": \"")
+                    .append(escapeJson(media.getAuthor())).append("\",\n");
+                json.append("      \"year\": ").append(media.getYear())
+                    .append(",\n");
+                json.append("      \"subjects\": [");
+
+                List<String> subjects = media.getSubjectCodes();
+                for (int j = 0; j < subjects.size(); j++) {
+                    json.append("\"").append(subjects.get(j)).append("\"");
+                    if (j < subjects.size() - 1) json.append(", ");
+                }
+                json.append("]\n    }");
+
+                if (i < mediaList.size() - 1) json.append(",");
+                json.append("\n");
+            }
+
+            json.append("  ]\n}");
+
+            // Write to file
+            try (FileWriter writer = new FileWriter(filename)) {
+                writer.write(json.toString());
+            }
+        }
+
+        private String escapeJson(String str) {
+            return str.replace("\"", "\\\"")
+                     .replace("\n", "\\n")
+                     .replace("\r", "\\r");
+        }
+    }
+
+Step 2: Use the new exporter
+    ExportContext context = new ExportContext();
+    context.setExportStrategy(new JSONExporter());
+    context.performExport(allMedia, "library.json");
+
+REAL USAGE EXAMPLE IN PROJECT:
+-------------------------------
+// From StudentFrame.java - Filtering
+FilterContext filterContext = new FilterContext();
+
+// User selects "Title" filter
+filterContext.setFilterStrategy(new FilterByTitle());
+List<Media> results = filterContext.executeFilter(
+    library.getAllMedia(),
+    searchTextField.getText()
+);
+
+// Later, user switches to "Author" filter - just change strategy!
+filterContext.setFilterStrategy(new FilterByAuthor());
+results = filterContext.executeFilter(
+    library.getAllMedia(),
+    searchTextField.getText()
+);
+
+// From AdminFrame.java - Exporting
+ExportContext exportContext = new ExportContext();
+
+// User selects XML export
+exportContext.setExportStrategy(new XMLExporter());
+exportContext.performExport(library.getAllMedia(), "library.xml");
+
+// User selects CSV export - just change strategy!
+exportContext.setExportStrategy(new CSVExporter());
+exportContext.performExport(library.getAllMedia(), "library.csv");
+
+
+================================================================================
+4. COMPOSITE PATTERN (Structural Pattern)
+================================================================================
+
+PATTERN TYPE: Structural
+
+PROBLEM SOLVED:
+- Need hierarchical organization: Library → Specialty → Subject → Media
+- Want to treat individual objects and compositions uniformly
+- Need to represent part-whole hierarchies
+- Want clients to ignore difference between leaf nodes and composites
+
+CLASSES IMPLEMENTING THIS PATTERN:
+------------------------------------
+Root:
+  - models.Library
+    * Contains List<Specialty>
+    * Contains List<Media>
+    * Top-level container
+
+Composite Node:
+  - models.Specialty
+    * Contains List<Subject>
+    * Represents academic program (Informatique, Electronique)
+    * Can add/remove subjects
+
+Leaf Node:
+  - models.Subject
+    * Contains List<Media>
+    * Represents individual course (NFP121, ELE201, etc.)
+    * Can add/remove media
+
+Leaf Element:
+  - models.Media (and subclasses)
+    * Individual media items
+    * Bottom of the hierarchy
+
+HOW IT WORKS:
+-------------
+Hierarchy Structure:
+    Library
+    ├── Specialty: Informatique
+    │   ├── Subject: NFP121 (Java Programming)
+    │   │   ├── Media: "Java Guide" (Document)
+    │   │   ├── Media: "OOP Lecture" (VideoSession)
+    │   │   └── Media: "Java Quiz" (OnlineQuiz)
+    │   ├── Subject: NFP107 (Databases)
+    │   │   ├── Media: "SQL Tutorial" (VideoSession)
+    │   │   └── Media: "DB Design" (Document)
+    │   └── Subject: NFA035 (Web Development)
+    │       └── Media: "HTML Guide" (Document)
+    └── Specialty: Electronique
+        ├── Subject: ELE201 (Circuits)
+        │   └── Media: "Circuit Theory" (Document)
+        └── Subject: ELE205 (Digital Systems)
+            └── Media: "Digital Logic" (VideoSession)
+
+Operations work uniformly at any level:
+  - library.getAllMedia() - Get all media in library
+  - specialty.getAllMedia() - Get all media in specialty (across all subjects)
+  - subject.getMediaList() - Get media in specific subject
+
+BENEFITS:
+---------
+✓ Hierarchical Organization: Natural tree structure
+✓ Uniform Treatment: Same operations work at any level
+✓ Flexibility: Easy to add new hierarchy levels
+✓ Scalability: Can handle arbitrary nesting depth
+✓ Encapsulation: Each level manages its own children
+
+HOW TO EXTEND:
+--------------
+Example: Add "Department" level between Library and Specialty
+
+Step 1: Create Department class
+    public class Department {
+        private String name;
+        private List<Specialty> specialties;
+
+        public void addSpecialty(Specialty specialty) {
+            specialties.add(specialty);
+        }
+
+        public List<Media> getAllMedia() {
+            List<Media> allMedia = new ArrayList<>();
+            for (Specialty specialty : specialties) {
+                allMedia.addAll(specialty.getAllMedia());
+            }
+            return allMedia;
+        }
+    }
+
+Step 2: Update Library to contain Departments
+    public class Library {
+        private List<Department> departments;
+
+        public void addDepartment(Department dept) {
+            departments.add(dept);
+        }
+    }
+
+New hierarchy:
+    Library → Department → Specialty → Subject → Media
+
+REAL USAGE EXAMPLE IN PROJECT:
+-------------------------------
+// Building the hierarchy
+Library library = new Library();
+
+Specialty informatique = new Specialty("Informatique");
+Subject nfp121 = new Subject("NFP121");
+Media javaDoc = new Document("DOC001", "Java Guide", ...);
+
+nfp121.addMedia(javaDoc);
+informatique.addSubject(nfp121);
+library.addSpecialty(informatique);
+
+// Querying at different levels
+List<Media> allInLibrary = library.getAllMedia();  // All media
+List<Media> allInCS = specialty.getAllMediaInSpecialty();  // CS media only
+List<Media> allInNFP121 = nfp121.getMediaList();  // NFP121 media only
+
+
+================================================================================
+5. SERIALIZATION PATTERN (Persistence Pattern)
+================================================================================
+
+PATTERN TYPE: Architectural/Persistence
+
+PROBLEM SOLVED:
+- Need to save complete library state to disk
+- Want data to persist between application sessions
+- Need to restore exact object graph with all relationships
+- Avoid complex manual save/load code
+
+CLASSES IMPLEMENTING THIS PATTERN:
+------------------------------------
+Serializable Classes:
+  - models.Library (implements Serializable)
+  - models.Student (implements Serializable)
+  - models.Specialty (implements Serializable)
+  - models.Subject (implements Serializable)
+  - models.Media and all subclasses (implement Serializable)
+
+Serialization Handler:
+  - persistence.DataSerializer
+    * saveLibrary(Library, String filename) - Serialize library to file
+    * loadLibrary(String filename) - Deserialize library from file
+    * Uses ObjectOutputStream/ObjectInputStream
+
+Auto-Save Mechanism:
+  - main.Application
+    * Registers JVM shutdown hook
+    * Automatically saves library when application exits
+    * Ensures no data loss even if user forgets to save
+
+HOW IT WORKS:
+-------------
+SAVING PROCESS:
+1. User closes application or explicitly saves
+2. Runtime.getRuntime().addShutdownHook() triggers
+3. DataSerializer.saveLibrary(library, "library.dat") is called
+4. ObjectOutputStream serializes entire library object graph
+5. All relationships preserved (students, media, specialties)
+6. Access counts, notifications, all data saved
+7. Binary file created on disk
+
+LOADING PROCESS:
+1. Application starts
+2. DataSerializer.loadLibrary("library.dat") is called
+3. Check if file exists
+4. ObjectInputStream deserializes binary data
+5. Complete Library object reconstructed with all relationships
+6. All media, students, observer relationships restored
+7. Application continues with restored state
+
+BENEFITS:
+---------
+✓ Complete State Preservation: Entire object graph saved
+✓ Relationship Preservation: References between objects maintained
+✓ Type Safety: Deserialization creates correct object types
+✓ Simplicity: No manual save/load code for each field
+✓ Auto-Save: JVM shutdown hook prevents data loss
+✓ Efficiency: Binary format is compact
+
+LIMITATIONS & SOLUTIONS:
+------------------------
+⚠ Version Compatibility: Class changes can break deserialization
+  → Solution: Use serialVersionUID for version control
+
+⚠ Security: Deserializing untrusted data can be dangerous
+  → Solution: Only load from trusted sources (our own app)
+
+⚠ Not Human-Readable: Binary format can't be edited manually
+  → Solution: Also provide XML/CSV export for data viewing
+
+HOW TO EXTEND:
+--------------
+Example: Add versioning to handle class changes
+
+Step 1: Add serialVersionUID to classes
+    public class Library implements Serializable {
+        private static final long serialVersionUID = 2L;  // Increment when class changes
+        // ... rest of class
+    }
+
+Step 2: Handle version differences
+    private void readObject(ObjectInputStream in)
+            throws IOException, ClassNotFoundException {
+        in.defaultReadObject();
+
+        // Handle old version data
+        if (oldVersionField == null) {
+            oldVersionField = new DefaultValue();
+        }
+    }
+
+REAL USAGE EXAMPLE IN PROJECT:
+-------------------------------
+// From Application.java - Auto-save on exit
+Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+    System.out.println("Auto-saving library data...");
+    try {
+        DataSerializer serializer = new DataSerializer();
+        serializer.saveLibrary(library, "library.dat");
+        System.out.println("Library data saved successfully");
+    } catch (Exception e) {
+        System.err.println("ERROR: Failed to save: " + e.getMessage());
+    }
+}));
+
+// From Application.java - Loading on startup
+Library library;
+DataSerializer serializer = new DataSerializer();
+if (serializer.libraryFileExists("library.dat")) {
+    library = serializer.loadLibrary("library.dat");
+} else {
+    library = new Library();
+}
+
+
+================================================================================
+PATTERN INTERACTIONS AND SYNERGIES
+================================================================================
+
+The patterns work together to create a cohesive system:
+
+1. FACTORY → OBSERVER:
+   When a factory creates media, it's added to the library via library.addMedia()
+   This triggers the Observer pattern, notifying all students
+
+2. FACTORY → COMPOSITE:
+   Factories create Media objects which are organized into the Composite hierarchy
+   Media → Subject → Specialty → Library
+
+3. OBSERVER → SERIALIZATION:
+   Observer relationships (students attached to library) are preserved
+   When deserialized, students remain as observers
+
+4. STRATEGY → ANY PATTERN:
+   Filter strategies can work with Factory-created media
+   Export strategies can export the Composite hierarchy
+
+5. COMPOSITE → STRATEGY:
+   Filters can operate at any level of the Composite hierarchy
+   Can filter library-wide, by specialty, or by subject
+
+COMPLETE WORKFLOW EXAMPLE:
+--------------------------
+1. Admin creates media using FACTORY pattern:
+   Media doc = documentFactory.createMedia(...);
+
+2. Media added to COMPOSITE hierarchy:
+   subject.addMedia(doc);
+   library.addMedia(doc);
+
+3. OBSERVER pattern notifies students:
+   library.notifyObservers(doc);  // All registered students notified
+
+4. Student uses STRATEGY pattern to filter:
+   filterContext.setFilterStrategy(new FilterBySubject());
+   List<Media> results = filterContext.executeFilter(allMedia, "NFP121");
+
+5. Admin exports using STRATEGY pattern:
+   exportContext.setExportStrategy(new XMLExporter());
+   exportContext.performExport(library.getAllMedia(), "library.xml");
+
+6. Application exits, SERIALIZATION saves everything:
+   serializer.saveLibrary(library, "library.dat");
+   // All media, students, observer relationships preserved!
+
+
+================================================================================
+SUMMARY TABLE
+================================================================================
+
+Pattern         | Type          | Key Classes                  | Main Benefit
+----------------|---------------|------------------------------|------------------
+Factory         | Creational    | MediaFactory, Factories      | Flexible creation
+Observer        | Behavioral    | Subject, Observer, Library   | Auto notifications
+Strategy        | Behavioral    | Context, Filters, Exporters  | Runtime switching
+Composite       | Structural    | Library, Specialty, Subject  | Hierarchy
+Serialization   | Persistence   | DataSerializer               | State persistence
+
+
+================================================================================
+END OF DESIGN PATTERNS SUMMARY
+================================================================================

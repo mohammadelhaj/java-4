@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issae>
+    <specialite nom="Informatique">
+        <etudiant username="alice.martin@issae.edu.lb" password="alice123">
+            <valeur>NFP121</valeur>
+            <valeur>NFA035</valeur>
+            <valeur>NFP107</valeur>
+            <valeur>NFP136</valeur>
+        </etudiant>
+        <etudiant username="bob.dupont@issae.edu.lb" password="bob456">
+            <valeur>NFP121</valeur>
+            <valeur>NFP107</valeur>
+            <valeur>NFP115</valeur>
+        </etudiant>
+        <etudiant username="claire.bernard@issae.edu.lb" password="claire789">
+            <valeur>NFA035</valeur>
+            <valeur>NFP107</valeur>
+            <valeur>NFP136</valeur>
+            <valeur>NFP115</valeur>
+        </etudiant>
+        <etudiant username="david.rousseau@issae.edu.lb" password="david321">
+            <valeur>NFP121</valeur>
+            <valeur>NFA035</valeur>
+            <valeur>NFP115</valeur>
+        </etudiant>
+    </specialite>
+    <specialite nom="Electronique">
+        <etudiant username="eva.moreau@issae.edu.lb" password="eva654">
+            <valeur>ELE201</valeur>
+            <valeur>ELE205</valeur>
+            <valeur>MAT101</valeur>
+        </etudiant>
+        <etudiant username="frank.petit@issae.edu.lb" password="frank987">
+            <valeur>ELE201</valeur>
+            <valeur>ELE210</valeur>
+            <valeur>PHY201</valeur>
+            <valeur>MAT101</valeur>
+        </etudiant>
+        <etudiant username="grace.lambert@issae.edu.lb" password="grace147">
+            <valeur>ELE205</valeur>
+            <valeur>ELE210</valeur>
+            <valeur>PHY201</valeur>
+        </etudiant>
+        <etudiant username="henri.durand@issae.edu.lb" password="henri258">
+            <valeur>ELE201</valeur>
+            <valeur>ELE205</valeur>
+            <valeur>ELE210</valeur>
+            <valeur>MAT101</valeur>
+        </etudiant>
+    </specialite>
+</issae>

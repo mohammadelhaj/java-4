@@ -1,0 +1,59 @@
+ADMIN FUNCTIONALITY VERIFICATION TEST
+====================================
+
+This document outlines the key integration points that should be tested
+to verify the AdminFrame works correctly with all backend systems:
+
+1. FACTORY PATTERN INTEGRATION:
+   - AdminFrame uses MediaFactoryManager.createMedia()
+   - Type-specific attributes are passed correctly
+   - Subject codes are assigned during creation
+   - Unique IDs are generated automatically
+
+2. OBSERVER PATTERN INTEGRATION:
+   - When admin adds media via AdminFrame.addMedia()
+   - library.addMedia() is called
+   - This triggers notifications to all registered students
+   - Students see new notifications in their StudentFrame
+
+3. STRATEGY PATTERN INTEGRATION:
+   - Export tab uses ExportContext with XMLExporter/CSVExporter
+   - JFileChooser integration for file selection
+   - Format-specific file extensions handled correctly
+
+4. STATISTICS INTEGRATION:
+   - StatisticsGenerator.getMostAccessedMediaBySubject()
+   - StatisticsGenerator.getMostAccessedMediaBySpecialty()
+   - StatisticsGenerator.generateOverallReport()
+   - ReportFormatter.formatXXXReport() methods
+   - Professional ASCII table formatting
+
+5. PERSISTENCE INTEGRATION:
+   - Menu bar "Save Library" calls DataSerializer.saveLibrary()
+   - Menu bar "Load Library" calls DataSerializer.loadLibrary()
+   - Table refreshes after load operation
+   - Binary file format preservation
+
+6. SUBJECT-MEDIA LINKING:
+   - Subject checkboxes populated from library.getSpecialties()
+   - Selected subjects added to media during creation
+   - FilterBySubject/FilterBySpecialty work with admin-created media
+
+EXPECTED BEHAVIOR:
+=================
+
+1. Login with admin/admin → AdminFrame opens
+2. Add Media tab → Subject checkboxes show: NFP121, NFP115, NFP136, NFP107, NFA035, PHY201, MAT101, ELE205, ELE201, ELE210
+3. Create Document with NFP121 selected → Student alice.martin gets notification
+4. View/Manage tab → New media appears in table
+5. Export tab → XML/CSV files created successfully
+6. Statistics tab → Reports generate with proper formatting
+7. Menu Save/Load → Data persists correctly
+
+INTEGRATION SUCCESS INDICATORS:
+==============================
+✓ All GUI components interact with backend models correctly
+✓ Design patterns work seamlessly through GUI interactions
+✓ No data loss during GUI operations
+✓ Real-time updates between admin and student interfaces
+✓ Error handling with appropriate user feedback

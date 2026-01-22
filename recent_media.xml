@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<library>
+  <media type="onlinequiz" id="TEST005">
+    <title>Java Assessment Quiz</title>
+    <author>Dr. Smith</author>
+    <year>2024</year>
+    <description>Test your Java knowledge</description>
+    <accessCount>0</accessCount>
+    <estimatedDuration>45</estimatedDuration>
+    <difficultyLevel>Intermediate</difficultyLevel>
+  </media>
+  <media type="videosession" id="TEST006">
+    <title>Web Development with JavaScript</title>
+    <author>Prof. Johnson</author>
+    <year>2023</year>
+    <description>Modern web development</description>
+    <accessCount>0</accessCount>
+    <durationMinutes>90</durationMinutes>
+  </media>
+  <media type="document" id="SPECIAL01">
+    <title>Java &amp; XML: &quot;The Complete Guide&quot;</title>
+    <author>Dr. O&apos;Connor</author>
+    <year>2024</year>
+    <description>Comprehensive guide with special characters: &lt;&gt;&amp;&quot;&apos;</description>
+    <accessCount>0</accessCount>
+    <numberOfPages>425</numberOfPages>
+  </media>
+  <media type="videosession" id="SPECIAL02">
+    <title>Web Dev, Part 1: HTML &amp; CSS</title>
+    <author>Prof. Smith-Jones</author>
+    <year>2023</year>
+    <description>Introduction to web development
+With line breaks</description>
+    <accessCount>0</accessCount>
+    <durationMinutes>180</durationMinutes>
+  </media>
+  <media type="onlinequiz" id="SPECIAL03">
+    <title>Quiz: &quot;Advanced Topics&quot;</title>
+    <author>Test, Inc.</author>
+    <year>2024</year>
+    <description>Complex quiz with, commas and &quot;quotes&quot;</description>
+    <accessCount>0</accessCount>
+    <estimatedDuration>60</estimatedDuration>
+    <difficultyLevel>Expert</difficultyLevel>
+  </media>
+</library>

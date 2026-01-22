@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<library>
+  <media type="document" id="DOC001">
+    <title>Java Programming Fundamentals</title>
+    <author>Oracle Press</author>
+    <year>2023</year>
+    <description>Comprehensive guide to Java programming</description>
+    <accessCount>2</accessCount>
+    <numberOfPages>450</numberOfPages>
+  </media>
+  <media type="videosession" id="VID001">
+    <title>Object-Oriented Programming Lecture</title>
+    <author>Dr. Smith</author>
+    <year>2023</year>
+    <description>Introduction to OOP concepts and design patterns</description>
+    <accessCount>1</accessCount>
+    <durationMinutes>90</durationMinutes>
+  </media>
+  <media type="onlinequiz" id="QUIZ001">
+    <title>Java Basics Assessment</title>
+    <author>Prof. Johnson</author>
+    <year>2023</year>
+    <description>Test your knowledge of Java fundamentals</description>
+    <accessCount>0</accessCount>
+    <estimatedDuration>30</estimatedDuration>
+    <difficultyLevel>Intermediate</difficultyLevel>
+  </media>
+  <media type="document" id="DOC_1A271AD5">
+    <title>Design Patterns in Java</title>
+    <author>Gang of Four</author>
+    <year>2023</year>
+    <description>Classic book on software design patterns</description>
+    <accessCount>0</accessCount>
+    <numberOfPages>320</numberOfPages>
+  </media>
+  <media type="videosession" id="VID_FCE09CBE">
+    <title>Factory Pattern Explained</title>
+    <author>Design Pattern Institute</author>
+    <year>2023</year>
+    <description>Comprehensive tutorial on Factory Method pattern</description>
+    <accessCount>0</accessCount>
+    <durationMinutes>75</durationMinutes>
+  </media>
+  <media type="onlinequiz" id="QUIZ_D632CEEC">
+    <title>Design Patterns Mastery Test</title>
+    <author>Academic Assessment Team</author>
+    <year>2023</year>
+    <description>Advanced quiz covering all major design patterns</description>
+    <accessCount>0</accessCount>
+    <estimatedDuration>25</estimatedDuration>
+    <difficultyLevel>Advanced</difficultyLevel>
+  </media>
+  <media type="document" id="DOC_5AE838F7">
+    <title>Advanced Java Concepts</title>
+    <author>Java Experts Inc</author>
+    <year>2024</year>
+    <description>Deep dive into advanced Java programming techniques</description>
+    <accessCount>0</accessCount>
+    <numberOfPages>280</numberOfPages>
+  </media>
+  <media type="videosession" id="VID_F728ACEA">
+    <title>Database Design Best Practices</title>
+    <author>DB Academy</author>
+    <year>2024</year>
+    <description>Comprehensive guide to modern database design</description>
+    <accessCount>0</accessCount>
+    <durationMinutes>120</durationMinutes>
+  </media>
+  <media type="onlinequiz" id="QUIZ_5EE6AA7C">
+    <title>Software Architecture Assessment</title>
+    <author>Academic Testing Center</author>
+    <year>2024</year>
+    <description>Comprehensive test on software architecture principles</description>
+    <accessCount>0</accessCount>
+    <estimatedDuration>45</estimatedDuration>
+    <difficultyLevel>Expert</difficultyLevel>
+  </media>
+  <media type="document" id="DOC_38E5E488">
+    <title>Test Document - Alice Won&apos;t See This</title>
+    <author>Test Author</author>
+    <year>2024</year>
+    <description>This should only notify Bob and Carol</description>
+    <accessCount>0</accessCount>
+    <numberOfPages>150</numberOfPages>
+  </media>
+  <media type="document" id="TEST001">
+    <title>Java Programming Basics</title>
+    <author>Dr. Smith</author>
+    <year>2023</year>
+    <description>Introduction to Java</description>
+    <accessCount>0</accessCount>
+    <numberOfPages>200</numberOfPages>
+  </media>
+  <media type="document" id="TEST002">
+    <title>Advanced Java Concepts</title>
+    <author>Prof. Johnson</author>
+    <year>2024</year>
+    <description>Advanced Java topics</description>
+    <accessCount>0</accessCount>
+    <numberOfPages>350</numberOfPages>
+  </media>
+  <media type="document" id="TEST003">
+    <title>Python for Beginners</title>
+    <author>Dr. Smith</author>
+    <year>2023</year>
+    <description>Learn Python programming</description>
+    <accessCount>0</accessCount>
+    <numberOfPages>180</numberOfPages>
+  </media>
+  <media type="videosession" id="TEST004">
+    <title>Database Design Principles</title>
+    <author>Prof. Davis</author>
+    <year>2024</year>
+    <description>Database fundamentals</description>
+    <accessCount>0</accessCount>
+    <durationMinutes>120</durationMinutes>
+  </media>
+  <media type="onlinequiz" id="TEST005">
+    <title>Java Assessment Quiz</title>
+    <author>Dr. Smith</author>
+    <year>2024</year>
+    <description>Test your Java knowledge</description>
+    <accessCount>0</accessCount>
+    <estimatedDuration>45</estimatedDuration>
+    <difficultyLevel>Intermediate</difficultyLevel>
+  </media>
+  <media type="videosession" id="TEST006">
+    <title>Web Development with JavaScript</title>
+    <author>Prof. Johnson</author>
+    <year>2023</year>
+    <description>Modern web development</description>
+    <accessCount>0</accessCount>
+    <durationMinutes>90</durationMinutes>
+  </media>
+  <media type="document" id="SPECIAL01">
+    <title>Java &amp; XML: &quot;The Complete Guide&quot;</title>
+    <author>Dr. O&apos;Connor</author>
+    <year>2024</year>
+    <description>Comprehensive guide with special characters: &lt;&gt;&amp;&quot;&apos;</description>
+    <accessCount>0</accessCount>
+    <numberOfPages>425</numberOfPages>
+  </media>
+  <media type="videosession" id="SPECIAL02">
+    <title>Web Dev, Part 1: HTML &amp; CSS</title>
+    <author>Prof. Smith-Jones</author>
+    <year>2023</year>
+    <description>Introduction to web development
+With line breaks</description>
+    <accessCount>0</accessCount>
+    <durationMinutes>180</durationMinutes>
+  </media>
+  <media type="onlinequiz" id="SPECIAL03">
+    <title>Quiz: &quot;Advanced Topics&quot;</title>
+    <author>Test, Inc.</author>
+    <year>2024</year>
+    <description>Complex quiz with, commas and &quot;quotes&quot;</description>
+    <accessCount>0</accessCount>
+    <estimatedDuration>60</estimatedDuration>
+    <difficultyLevel>Expert</difficultyLevel>
+  </media>
+</library>

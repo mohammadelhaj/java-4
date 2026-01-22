@@ -1,0 +1,21 @@
+id,type,title,author,year,description,accessCount,specificAttribute,specificValue
+DOC001,Document,Java Programming Fundamentals,Oracle Press,2023,Comprehensive guide to Java programming,2,numberOfPages,450
+VID001,Video Session,Object-Oriented Programming Lecture,Dr. Smith,2023,Introduction to OOP concepts and design patterns,1,durationMinutes,90
+QUIZ001,Online Quiz,Java Basics Assessment,Prof. Johnson,2023,Test your knowledge of Java fundamentals,0,estimatedDuration;difficultyLevel,30;Intermediate
+DOC_1A271AD5,Document,Design Patterns in Java,Gang of Four,2023,Classic book on software design patterns,0,numberOfPages,320
+VID_FCE09CBE,Video Session,Factory Pattern Explained,Design Pattern Institute,2023,Comprehensive tutorial on Factory Method pattern,0,durationMinutes,75
+QUIZ_D632CEEC,Online Quiz,Design Patterns Mastery Test,Academic Assessment Team,2023,Advanced quiz covering all major design patterns,0,estimatedDuration;difficultyLevel,25;Advanced
+DOC_5AE838F7,Document,Advanced Java Concepts,Java Experts Inc,2024,Deep dive into advanced Java programming techniques,0,numberOfPages,280
+VID_F728ACEA,Video Session,Database Design Best Practices,DB Academy,2024,Comprehensive guide to modern database design,0,durationMinutes,120
+QUIZ_5EE6AA7C,Online Quiz,Software Architecture Assessment,Academic Testing Center,2024,Comprehensive test on software architecture principles,0,estimatedDuration;difficultyLevel,45;Expert
+DOC_38E5E488,Document,Test Document - Alice Won't See This,Test Author,2024,This should only notify Bob and Carol,0,numberOfPages,150
+TEST001,Document,Java Programming Basics,Dr. Smith,2023,Introduction to Java,0,numberOfPages,200
+TEST002,Document,Advanced Java Concepts,Prof. Johnson,2024,Advanced Java topics,0,numberOfPages,350
+TEST003,Document,Python for Beginners,Dr. Smith,2023,Learn Python programming,0,numberOfPages,180
+TEST004,Video Session,Database Design Principles,Prof. Davis,2024,Database fundamentals,0,durationMinutes,120
+TEST005,Online Quiz,Java Assessment Quiz,Dr. Smith,2024,Test your Java knowledge,0,estimatedDuration;difficultyLevel,45;Intermediate
+TEST006,Video Session,Web Development with JavaScript,Prof. Johnson,2023,Modern web development,0,durationMinutes,90
+SPECIAL01,Document,"Java & XML: ""The Complete Guide""",Dr. O'Connor,2024,"Comprehensive guide with special characters: <>&""'",0,numberOfPages,425
+SPECIAL02,Video Session,"Web Dev, Part 1: HTML & CSS",Prof. Smith-Jones,2023,"Introduction to web development
+With line breaks",0,durationMinutes,180
+SPECIAL03,Online Quiz,"Quiz: ""Advanced Topics""","Test, Inc.",2024,"Complex quiz with, commas and ""quotes""",0,estimatedDuration;difficultyLevel,60;Expert
