@@ -1,0 +1,747 @@
+================================================================================
+        UNIVERSITY MULTIMEDIA LIBRARY MANAGEMENT SYSTEM
+                  PROJECT DEVELOPMENT REPORT
+================================================================================
+
+Student: [Your Name]
+Course: [Course Name/Code]
+Date: January 2026
+Professor: [Professor Name]
+
+================================================================================
+                        TABLE OF CONTENTS
+================================================================================
+
+1. PROJECT DISCOVERY & INITIAL PLANNING
+2. DEVELOPMENT ROADMAP (CHRONOLOGICAL)
+3. TECHNICAL JOURNEY
+4. PROBLEM-SOLVING MOMENTS
+5. TESTING & VALIDATION
+6. FINAL IMPLEMENTATION
+7. REFLECTION & LEARNING
+
+================================================================================
+            SECTION 1: PROJECT DISCOVERY & INITIAL PLANNING
+================================================================================
+
+1.1 PROJECT REQUIREMENTS ANALYSIS
+---------------------------------
+When I first received this assignment, I had to build a multimedia library
+management system for a university. The key requirements were:
+
+- Manage different types of media: Documents, Video Sessions, and Online Quizzes
+- Support a hierarchical structure: Specialty -> Subject -> Media
+- Implement design patterns (Factory, Observer, Strategy)
+- Provide data persistence (binary serialization + XML parsing)
+- Track usage statistics
+- Build a graphical user interface using Java Swing
+
+1.2 INITIAL DESIGN DECISIONS
+----------------------------
+Before writing any code, I planned the architecture:
+
+PROJECT STRUCTURE:
+java 4/
+|-- src/
+|   |-- models/          -> Core domain classes
+|   |-- factory/         -> Factory Method pattern implementation
+|   |-- observers/       -> Observer pattern interfaces
+|   |-- strategies/
+|   |   |-- filters/     -> Strategy pattern for filtering
+|   |   |-- exporters/   -> Strategy pattern for data export
+|   |-- persistence/     -> Data loading and saving
+|   |-- statistics/      -> Usage tracking and reports
+|   |-- exceptions/      -> Custom exception classes
+|   |-- gui/             -> Swing user interface
+|   |-- main/            -> Application entry points
+|-- universite.xml       -> Sample student data
+
+1.3 DESIGN PATTERN SELECTION RATIONALE
+--------------------------------------
+I chose these patterns for specific reasons:
+
+FACTORY METHOD PATTERN:
+- Problem: Need to create different media types (Document, Video, Quiz)
+- Why Factory: Encapsulates object creation, makes adding new media types easy
+- Implementation: MediaFactory interface + concrete factories + MediaFactoryManager
+
+OBSERVER PATTERN:
+- Problem: Students need notifications when relevant media is added
+- Why Observer: Loose coupling, students don't poll library for updates
+- Implementation: Library is Subject, Students are Observers
+
+STRATEGY PATTERN:
+- Problem: Need multiple ways to filter media (by title, author, subject, specialty)
+- Why Strategy: Interchangeable algorithms, easy to add new filter types
+- Implementation: MediaFilter interface + concrete filter strategies + FilterContext
+
+================================================================================
+           SECTION 2: DEVELOPMENT ROADMAP (CHRONOLOGICAL)
+================================================================================
+
+PHASE 1: CORE MODEL CLASSES
+---------------------------
+Duration: First development session
+Files created:
+- Media.java (abstract base class)
+- Document.java, VideoSession.java, OnlineQuiz.java (concrete types)
+- Student.java, Subject.java, Specialty.java
+- Library.java (main container)
+
+Key decisions:
+- Made Media abstract with getType() as abstract method
+- Used accessCount to track how many times media is viewed
+- Implemented Serializable interface for persistence
+
+Code example from Media.java:
+```java
+public abstract class Media implements Serializable {
+    protected String id;
+    protected String title;
+    protected String author;
+    protected int year;
+    protected String description;
+    protected int accessCount;
+    protected List<String> subjectCodes;
+
+    public abstract String getType();
+
+    public String view() {
+        incrementAccessCount();
+        return description;
+    }
+}
+```
+
+PHASE 2: FACTORY METHOD PATTERN
+-------------------------------
+Files created:
+- MediaFactory.java (interface)
+- DocumentFactory.java, VideoFactory.java, QuizFactory.java
+- MediaFactoryManager.java (central factory registry)
+
+The MediaFactoryManager uses a registry pattern:
+```java
+public class MediaFactoryManager {
+    private final Map<String, MediaFactory> factories;
+
+    public MediaFactoryManager() {
+        this.factories = new HashMap<>();
+        registerFactory("document", new DocumentFactory());
+        registerFactory("video", new VideoFactory());
+        registerFactory("quiz", new QuizFactory());
+    }
+
+    public Media createMedia(String mediaType, String title, String author,
+                            int year, String description,
+                            Map<String, String> specificAttributes) {
+        MediaFactory factory = factories.get(mediaType.toLowerCase());
+        return factory.createMedia(title, author, year, description,
+                                   specificAttributes);
+    }
+}
+```
+
+Benefits realized:
+- Adding a new media type only requires creating a new factory
+- Client code doesn't need to know about specific factory classes
+- Follows Open/Closed Principle
+
+PHASE 3: OBSERVER PATTERN
+-------------------------
+Files created:
+- observers/Observer.java (interface)
+- observers/Subject.java (interface)
+
+Modified files:
+- Library.java (implements Subject)
+- Student.java (implements Observer)
+
+The notification flow works like this:
+1. Admin adds new media via library.addMedia(media)
+2. Library.notifyObservers(media) is called automatically
+3. Each registered Student.update(media) is invoked
+4. Student checks if media's subjects match their subjects
+5. If relevant, notification is added to student's list
+
+Code from Student.java:
+```java
+public void update(Media newMedia) {
+    // Check if this media is relevant to any of the student's subjects
+    for (String studentSubject : subjectCodes) {
+        if (newMedia.hasSubjectCode(studentSubject)) {
+            String notificationMessage = String.format(
+                "New media added: %s for subjects: %s",
+                newMedia.getTitle(),
+                newMedia.getSubjectCodes()
+            );
+            notifications.add(notificationMessage);
+            break;
+        }
+    }
+}
+```
+
+PHASE 4: STRATEGY PATTERN - FILTERING
+-------------------------------------
+Files created:
+- MediaFilter.java (interface)
+- FilterByTitle.java, FilterByAuthor.java
+- FilterBySubject.java, FilterBySpecialty.java
+- FilterContext.java
+
+The strategy pattern allows runtime algorithm selection:
+```java
+// In StudentFrame, selecting filter based on user choice
+private MediaFilter createFilterStrategy(String filterType) {
+    switch (filterType) {
+        case "By Title":
+            return new FilterByTitle();
+        case "By Author":
+            return new FilterByAuthor();
+        case "By Subject":
+            return new FilterBySubject();
+        case "By Specialty":
+            return new FilterBySpecialty();
+        default:
+            return new FilterByTitle();
+    }
+}
+
+// Usage with FilterContext
+FilterContext filterContext = new FilterContext();
+filterContext.setFilterStrategy(createFilterStrategy(filterType));
+List<Media> results = filterContext.executeFilter(allMedia, searchTerm);
+```
+
+PHASE 5: STRATEGY PATTERN - EXPORT
+----------------------------------
+Files created:
+- DataExporter.java (interface)
+- XMLExporter.java, CSVExporter.java
+- ExportContext.java
+
+Same pattern, different application - exporting data in multiple formats.
+
+PHASE 6: DATA PERSISTENCE
+-------------------------
+Files created:
+- DataSerializer.java (binary serialization)
+- XMLStudentLoader.java (DOM XML parsing)
+- universite.xml (sample data)
+
+Two persistence mechanisms:
+1. Binary serialization for saving/loading complete library state
+2. XML parsing for loading student data from external file
+
+Code from DataSerializer.java:
+```java
+public boolean saveLibrary(Library library, String filename) {
+    try (ObjectOutputStream oos = new ObjectOutputStream(
+            new FileOutputStream(filename))) {
+        oos.writeObject(library);
+        return true;
+    } catch (IOException e) {
+        return false;
+    }
+}
+```
+
+PHASE 7: STATISTICS GENERATION
+------------------------------
+Files created:
+- MediaStats.java (data holder)
+- StatisticsGenerator.java (calculations)
+- ReportFormatter.java (output formatting)
+
+Statistics capabilities:
+- Overall library statistics
+- Statistics by Subject
+- Statistics by Specialty
+- Most accessed media tracking
+
+PHASE 8: SUBJECT-MEDIA LINKING (CRITICAL PHASE)
+------------------------------------------------
+This phase connected all the components together.
+
+Key modifications:
+- Added subjectCodes list to Media class
+- Updated all factories to accept subject codes
+- Implemented proper bidirectional linking
+- Fixed FilterBySubject and FilterBySpecialty strategies
+
+This was crucial because the Observer pattern needed to know which
+students to notify based on which subjects the media belongs to.
+
+PHASE 9: SWING GUI - STUDENT INTERFACE
+--------------------------------------
+Files created:
+- LoginFrame.java
+- StudentFrame.java
+
+Features implemented:
+- Login authentication (students + admin)
+- Search with multiple filter strategies
+- Results display with media details
+- View media (increments access count)
+- Real-time notifications panel
+
+PHASE 10: SWING GUI - ADMIN INTERFACE
+-------------------------------------
+Files created:
+- AdminFrame.java
+
+Features implemented:
+- Tab 1: Add Media (dynamic form based on media type)
+- Tab 2: View/Manage Media (JTable with delete functionality)
+- Tab 3: Export Data (XML/CSV with file chooser)
+- Tab 4: Statistics (reports by Subject/Specialty/Overall)
+- Menu bar: Save/Load Library, Logout
+
+================================================================================
+                   SECTION 3: TECHNICAL JOURNEY
+================================================================================
+
+3.1 CLASS HIERARCHY DESIGN
+--------------------------
+The final class structure:
+
+MODELS PACKAGE:
+- Media (abstract) <- Document, VideoSession, OnlineQuiz
+- Student (implements Observer)
+- Subject (academic subject with code)
+- Specialty (groups subjects)
+- Library (implements observers.Subject, central container)
+
+DESIGN PATTERNS:
+- Factory Method: MediaFactory interface + 3 concrete factories + manager
+- Observer: observers.Subject/Observer interfaces
+- Strategy: MediaFilter + 4 filters + FilterContext
+           DataExporter + 2 exporters + ExportContext
+
+3.2 INTERFACE DEFINITIONS
+-------------------------
+
+MediaFactory.java:
+```java
+public interface MediaFactory {
+    Media createMedia(String title, String author, int year,
+                     String description, Map<String, String> specificAttributes);
+
+    Media createMedia(String title, String author, int year,
+                     String description, Map<String, String> specificAttributes,
+                     List<String> subjectCodes);
+}
+```
+
+Observer.java:
+```java
+public interface Observer {
+    void update(Media newMedia);
+}
+```
+
+Subject.java (in observers package):
+```java
+public interface Subject {
+    void attach(Observer observer);
+    void detach(Observer observer);
+    void notifyObservers(Media media);
+}
+```
+
+MediaFilter.java:
+```java
+public interface MediaFilter {
+    List<Media> filter(List<Media> allMedia, String criterion);
+}
+```
+
+3.3 KEY ALGORITHMS
+------------------
+
+MEDIA-STUDENT MATCHING (Observer Pattern):
+When media is added:
+1. Get media's subject codes
+2. For each registered student:
+   a. Get student's subject codes
+   b. Check for intersection
+   c. If match found, add notification
+
+FILTER BY SPECIALTY (Strategy Pattern):
+1. Find specialty by name
+2. Get all subject codes from that specialty
+3. For each media:
+   a. Check if media has any of those subject codes
+   b. If yes, add to results
+
+================================================================================
+                  SECTION 4: PROBLEM-SOLVING MOMENTS
+================================================================================
+
+4.1 NAMING CONFLICT: observers.Subject vs models.Subject
+---------------------------------------------------------
+PROBLEM:
+I had an interface called Subject in the observers package (for Observer
+pattern) and a class called Subject in the models package (for academic
+subjects). This caused compilation errors.
+
+ERROR MESSAGE:
+"Cannot resolve symbol Subject" - Java couldn't determine which one to use
+
+SOLUTION:
+Used full package qualification in Library.java:
+```java
+import observers.Subject; // Interface
+// ... later in code ...
+for (models.Subject subject : specialty.getSubjects()) {
+    // Using full name for the class
+}
+```
+
+LESSON LEARNED:
+Be careful with naming. Consider naming the Observer interface
+"ObservableSubject" or the model class "AcademicSubject" to avoid confusion.
+
+4.2 INNER CLASS 'this' REFERENCE ERROR
+---------------------------------------
+PROBLEM:
+In StudentFrame's ViewActionListener (inner class), I wrote:
+```java
+JOptionPane.showMessageDialog(this, ...)
+```
+But 'this' referred to the ActionListener, not the JFrame.
+
+ERROR MESSAGE:
+"Cannot convert ActionListener to Component"
+
+SOLUTION:
+```java
+JOptionPane.showMessageDialog(StudentFrame.this, ...)
+```
+
+LESSON LEARNED:
+In inner classes, qualify 'this' with the outer class name to reference
+the enclosing instance.
+
+4.3 UIManager METHOD ERROR
+--------------------------
+PROBLEM:
+```java
+UIManager.setLookAndFeel(UIManager.getSystemLookAndFeel());
+```
+The method doesn't exist.
+
+SOLUTION:
+```java
+UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+```
+
+LESSON LEARNED:
+Always check API documentation. getSystemLookAndFeel() doesn't exist -
+the correct method is getSystemLookAndFeelClassName().
+
+4.4 OBSERVER PATTERN NOT NOTIFYING CORRECTLY
+---------------------------------------------
+PROBLEM:
+Students weren't receiving notifications when media was added.
+
+DEBUGGING PROCESS:
+1. Added console logging in notifyObservers()
+2. Discovered observers list was empty
+3. Found that students were added to library but not registered as observers
+
+SOLUTION:
+Added registerStudentsAsObservers() method and called it after loading
+students:
+```java
+library.registerStudentsAsObservers();
+```
+
+LESSON LEARNED:
+Just because an object implements Observer doesn't mean it's automatically
+registered. Registration is explicit.
+
+4.5 FILTER BY SUBJECT RETURNING EMPTY RESULTS
+----------------------------------------------
+PROBLEM:
+Searching by subject code returned no results even though media existed.
+
+ROOT CAUSE:
+Media objects didn't have subject codes assigned - they were null.
+
+SOLUTION:
+1. Added subjectCodes field to Media class
+2. Updated constructors to accept subject codes
+3. Updated factories to pass subject codes
+4. Used addSubjectCode() method for bidirectional linking
+
+LESSON LEARNED:
+Data relationships must be explicitly established. The filter checked
+media.hasSubjectCode() but no codes were ever added.
+
+================================================================================
+                   SECTION 5: TESTING & VALIDATION
+================================================================================
+
+5.1 TEST SCENARIOS
+------------------
+
+FACTORY PATTERN TESTING:
+- Create Document with all attributes -> Verify type = "Document"
+- Create Video with duration -> Verify duration stored correctly
+- Create Quiz with difficulty -> Verify difficulty level
+- Try invalid media type -> Verify exception thrown
+
+OBSERVER PATTERN TESTING:
+- Register student with subject NFP121
+- Add media with subject NFP121
+- Verify student receives notification
+- Add media with different subject
+- Verify student does NOT receive notification
+
+STRATEGY PATTERN TESTING:
+- Filter by title "Java" -> Returns matching media
+- Filter by author "Dr. Smith" -> Returns matching media
+- Filter by subject "NFP121" -> Returns linked media
+- Filter by specialty "Informatique" -> Returns all subjects' media
+
+PERSISTENCE TESTING:
+- Save library with 5 media items
+- Load library from file
+- Verify all 5 items restored correctly
+
+5.2 SAMPLE TEST DATA
+--------------------
+The universite.xml contains 8 test students across different specialties:
+
+Student              | Specialty       | Subjects
+---------------------|-----------------|-------------------
+alice.martin         | Informatique    | NFP121, NFP115
+bob.dupont           | Informatique    | NFP121, NFP107
+claire.bernard       | Electronique    | ELE101, ELE102
+david.rousseau       | Electronique    | ELE101, PHY103
+eva.moreau           | Informatique    | NFP115, NFP107
+frank.petit          | Mathematiques   | MAT201, MAT202
+grace.lambert        | Mathematiques   | MAT201, STA101
+henri.durand         | Physique        | PHY101, PHY102
+
+5.3 GUI TESTING CHECKLIST
+-------------------------
+LOGIN FRAME:
+[x] Valid student login -> Opens StudentFrame
+[x] Admin login (admin/admin) -> Opens AdminFrame
+[x] Invalid credentials -> Shows error message
+[x] Empty username -> Shows validation error
+[x] Empty password -> Shows validation error
+
+STUDENT FRAME:
+[x] Search by Title works
+[x] Search by Author works
+[x] Search by Subject works
+[x] Search by Specialty works
+[x] View Media increments access count
+[x] Notifications display correctly
+[x] Clear notifications works
+[x] Logout returns to LoginFrame
+
+ADMIN FRAME:
+[x] Add Document with pages field
+[x] Add Video with duration field
+[x] Add Quiz with duration and difficulty
+[x] Subject checkboxes work
+[x] Media table displays all items
+[x] Delete media works
+[x] Export to XML works
+[x] Export to CSV works
+[x] Statistics generation works
+[x] Save Library persists data
+[x] Load Library restores data
+
+================================================================================
+                   SECTION 6: FINAL IMPLEMENTATION
+================================================================================
+
+6.1 PROJECT STATISTICS
+----------------------
+Total Java files: 39
+- Models: 7 files
+- Factory: 5 files
+- Observers: 2 files
+- Strategies/Filters: 6 files
+- Strategies/Exporters: 4 files
+- Persistence: 2 files
+- Statistics: 3 files
+- Exceptions: 4 files
+- GUI: 3 files
+- Main: 4 files
+
+Lines of code (approximate): 3500+
+
+6.2 DESIGN PATTERNS IMPLEMENTED
+-------------------------------
+1. FACTORY METHOD PATTERN
+   - Purpose: Create media objects without specifying exact class
+   - Classes: MediaFactory, DocumentFactory, VideoFactory, QuizFactory,
+              MediaFactoryManager
+
+2. OBSERVER PATTERN
+   - Purpose: Notify students when relevant media is added
+   - Classes: observers.Subject, Observer interfaces
+              Library (implements Subject), Student (implements Observer)
+
+3. STRATEGY PATTERN
+   - Purpose: Interchangeable filtering algorithms
+   - Classes: MediaFilter, FilterByTitle, FilterByAuthor,
+              FilterBySubject, FilterBySpecialty, FilterContext
+   - Purpose: Interchangeable export formats
+   - Classes: DataExporter, XMLExporter, CSVExporter, ExportContext
+
+6.3 ARCHITECTURE DIAGRAM
+------------------------
+
+                            +-------------+
+                            |    Main     |
+                            +------+------+
+                                   |
+                   +---------------+---------------+
+                   |                               |
+            +------+------+                 +------+------+
+            | LoginFrame  |                 |   Library   |
+            +------+------+                 +------+------+
+                   |                               |
+         +---------+---------+           +---------+---------+
+         |                   |           |                   |
+  +------+------+     +------+------+    |           +-------+-------+
+  |StudentFrame |     | AdminFrame  |    |           | MediaFactory  |
+  +-------------+     +-------------+    |           |   Manager     |
+         |                   |           |           +---------------+
+         |                   |           |                   |
+         v                   v           v                   v
+    [Strategy]          [Factory]   [Observer]          [Concrete
+    MediaFilter         Pattern      Pattern             Factories]
+    FilterContext       Creates      Notifies
+                        Media        Students
+
+6.4 KEY FEATURES SUMMARY
+------------------------
+
+FOR STUDENTS:
+- Login with personal credentials
+- Search media by Title, Author, Subject, or Specialty
+- View detailed media information
+- Access media (tracks usage count)
+- Receive notifications for relevant new media
+
+FOR ADMINISTRATORS:
+- Login with admin credentials
+- Add new media (Document, Video, Quiz)
+- Assign media to multiple subjects
+- View and delete media
+- Export data to XML or CSV
+- Generate usage statistics reports
+- Save/Load library state
+
+================================================================================
+                  SECTION 7: REFLECTION & LEARNING
+================================================================================
+
+7.1 WHAT I LEARNED
+------------------
+
+DESIGN PATTERNS:
+- Factory Method makes object creation flexible and extensible
+- Observer Pattern provides loose coupling for event-driven systems
+- Strategy Pattern allows runtime algorithm selection
+- Patterns work together - Factory creates, Observer notifies, Strategy filters
+
+JAVA CONCEPTS:
+- Abstract classes vs interfaces and when to use each
+- Inner classes and anonymous classes in Swing
+- Serialization for object persistence
+- DOM parsing for XML files
+- Swing components and layout managers
+
+SOFTWARE ENGINEERING:
+- Importance of planning before coding
+- Value of incremental development
+- Need for proper testing at each phase
+- Debugging techniques (console logging, systematic testing)
+
+7.2 CHALLENGES OVERCOME
+-----------------------
+
+1. Understanding when patterns are overkill vs necessary
+2. Debugging Observer pattern notification flow
+3. Managing naming conflicts between packages
+4. Connecting all components (Media-Subject-Student relationships)
+5. Building a responsive Swing UI with proper layouts
+
+7.3 WHAT I WOULD DO DIFFERENTLY
+-------------------------------
+
+1. Start with a UML class diagram before coding
+2. Write unit tests alongside development (TDD approach)
+3. Use better naming conventions to avoid conflicts
+4. Consider using an IDE with better refactoring tools
+5. Document code as I write, not after
+
+7.4 POTENTIAL IMPROVEMENTS
+--------------------------
+
+1. Add database support instead of file serialization
+2. Implement user registration for new students
+3. Add media borrowing/reservation system
+4. Implement search result pagination
+5. Add image/thumbnail support for media
+6. Create a web-based interface
+7. Add unit tests with JUnit
+
+7.5 QUESTIONS I CAN ANSWER IN DEFENSE
+-------------------------------------
+
+Q: Why did you choose Factory Method over Abstract Factory?
+A: Factory Method was sufficient because we only needed one product
+   hierarchy (Media). Abstract Factory would be useful if we had multiple
+   product families to create together.
+
+Q: How does the Observer pattern provide loose coupling?
+A: Library doesn't know about specific Student implementation details.
+   It only knows about the Observer interface. We could add new types of
+   observers (e.g., EmailNotifier) without changing Library.
+
+Q: Why two Strategy patterns (filtering and exporting)?
+A: Both had the same problem: multiple algorithms that should be
+   interchangeable at runtime. Filtering has 4 strategies, exporting has 2.
+   The pattern solved both elegantly.
+
+Q: How do you ensure thread safety in Swing?
+A: All UI updates use SwingUtilities.invokeLater() to ensure they run on
+   the Event Dispatch Thread (EDT).
+
+Q: How does subject-media linking work?
+A: Each Media has a list of subject codes. When media is added, we iterate
+   through observers, compare their subjects with media's subjects, and
+   notify only matching students.
+
+================================================================================
+                           CONCLUSION
+================================================================================
+
+This project successfully implements a multimedia library management system
+using three major design patterns: Factory Method, Observer, and Strategy.
+The system provides a complete solution for managing educational media in a
+university setting, with features for both students and administrators.
+
+The development process followed an incremental approach, building from core
+models through design pattern implementation to a full graphical interface.
+Along the way, I encountered and solved several technical challenges that
+deepened my understanding of Java programming and software design principles.
+
+The final product demonstrates practical application of design patterns in a
+real-world scenario, showing how patterns can work together to create a
+flexible, maintainable, and extensible system.
+
+================================================================================
+                            END OF REPORT
+================================================================================
